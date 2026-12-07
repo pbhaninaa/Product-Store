@@ -17,14 +17,14 @@ export default new Vuetify({
     options: { customProperties: true },
     themes: {
       light: {
-        primary: '#0f172a',
-        secondary: '#64748b',
-        accent: '#c2410c',
+        primary: '#c2410c',
+        secondary: '#0f172a',
+        accent: '#ea580c',
         info: '#0369a1',
         success: '#15803d',
         warning: '#ca8a04',
         error: '#b91c1c',
-        anchor: '#ea580c',
+        anchor: '#9a3412',
         background: '#f8fafc',
         surface: '#ffffff'
       }

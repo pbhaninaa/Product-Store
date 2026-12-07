@@ -1,0 +1,17 @@
+/**
+ * Shared house tokens with a shop terracotta brand (not Wheel Hub teal / LendHand navy).
+ */
+:root {
+  --brand-primary: #c2410c;
+  --brand-primary-hover: #9a3412;
+  --brand-on-primary: #ffffff;
+  --color-success: #15803d;
+  --color-error: #b91c1c;
+  --color-warning: #ca8a04;
+  --color-info: #0369a1;
+  --color-text: #0f172a;
+  --color-text-muted: #64748b;
+  --color-border: #e2e8f0;
+  --color-surface: #ffffff;
+  --color-bg: #f8fafc;
+}

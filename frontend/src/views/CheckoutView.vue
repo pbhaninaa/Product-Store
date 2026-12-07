@@ -527,7 +527,7 @@
     <v-snackbar v-model="copySnackbar" bottom color="grey darken-3" :timeout="2400">
       <span class="text-body-2">Copied to your clipboard.</span>
       <template #action="{ attrs }">
-        <v-btn text v-bind="attrs" class="white--text text-none" @click="copySnackbar = false">OK</v-btn>
+        <v-btn text v-bind="attrs" class="white--text text-none" @click="copySnackbar = false">Dismiss</v-btn>
       </template>
     </v-snackbar>
 

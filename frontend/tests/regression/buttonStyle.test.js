@@ -27,7 +27,7 @@ const isKnownColor = (c) => themeColors.has(c) || paletteColors.has(c.split(' ')
 
 describe('app-wide button style', () => {
   it('defines the provider-directory button look once in App.vue', () => {
-    expect(appVue).toMatch(/\.app-root \.v-btn \{\s*text-transform: none;/)
+    expect(appVue).toMatch(/\.app-root \.v-btn \{\s*text-transform: none;\s*min-height: 45px;/)
     expect(appVue).toMatch(/\.app-root \.v-btn:not\(\.v-btn--round\):not\(\.v-btn--tile\) \{\s*border-radius: 28px;/)
     expect(appVue).toMatch(
       /\.app-root \.v-btn\.v-btn--has-bg\.primary:not\(\.v-btn--disabled\):not\(\.v-btn--round\) \{\s*background: linear-gradient\(135deg, #ea580c 0%, #c2410c 100%\) !important;/

@@ -1,6 +1,7 @@
 import Vue from 'vue'
 import App from './App.vue'
 import './styles/workspace.css'
+import './styles/btn-design-rules.css'
 import './views/admin/admin-common.css'
 import router from './router'
 import vuetify from './plugins/vuetify'

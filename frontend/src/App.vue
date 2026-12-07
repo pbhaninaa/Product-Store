@@ -734,6 +734,14 @@ body {
  */
 .app-root .v-btn {
   text-transform: none;
+  min-height: 45px;
+}
+
+.app-root .v-btn.v-btn--icon,
+.app-root .v-btn.v-btn--round,
+.app-root .v-btn.v-btn--fab {
+  min-width: 45px;
+  min-height: 45px;
 }
 
 .app-root .v-btn:not(.v-btn--round):not(.v-btn--tile) {
@@ -748,6 +756,20 @@ body {
 .app-root .v-btn.v-btn--has-bg.primary:not(.v-btn--disabled):not(.v-btn--round) {
   background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%) !important;
   box-shadow: 0 8px 24px -8px rgba(194, 65, 12, 0.55) !important;
+}
+
+.app-root .v-btn.v-btn--has-bg.primary:not(.v-btn--disabled):not(.v-btn--round):hover {
+  filter: brightness(0.96);
+}
+
+.app-root .v-btn.v-btn--has-bg.primary:not(.v-btn--disabled):not(.v-btn--round):active {
+  transform: scale(0.98);
+  filter: brightness(0.9);
+}
+
+.app-root .v-btn.v-btn--loading {
+  pointer-events: none;
+  opacity: 0.78;
 }
 
 .btn-amber {

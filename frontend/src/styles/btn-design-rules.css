@@ -1,0 +1,137 @@
+/**
+ * App-wide button rules (web):
+ * 1. One primary action per cluster — siblings are secondary or ghost.
+ * 2. Labels must describe the outcome (enforced in markup, not CSS).
+ * 3. Thumb-sized tap target: 45px minimum height (and 45px square for icon buttons).
+ * 4. Hover, pressed, loading, and disabled are always styled.
+ *
+ * Opt a button back to filled primary in a cluster with class `btn-role-primary`.
+ * Force secondary/ghost with `btn-role-secondary` / `btn-role-ghost`.
+ */
+
+:root {
+  --btn-tap-min: 45px;
+}
+
+button:not(.v-icon):not([class*="tab"]):not(.menu-btn):not(.lightbox-close):not(.chat-toggle):not(.scroll-hint),
+.v-btn,
+.base-button,
+.btn,
+a.btn,
+.chat-send {
+  min-height: var(--btn-tap-min);
+  box-sizing: border-box;
+}
+
+.v-btn.v-btn--icon,
+.v-btn.v-btn--round,
+.v-btn--fab {
+  min-width: var(--btn-tap-min) !important;
+  min-height: var(--btn-tap-min) !important;
+}
+
+.v-btn,
+.base-button,
+.btn,
+a.btn,
+.chat-send,
+button.btn {
+  text-transform: none;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    opacity 0.15s ease,
+    transform 0.1s ease,
+    filter 0.15s ease;
+}
+
+/* ---------- 1. One primary per action cluster ---------- */
+.v-card-actions > .v-btn:not(.v-btn--icon):not(.v-btn--round):not(:last-child):not(.btn-role-primary),
+.v-card__actions > .v-btn:not(.v-btn--icon):not(.v-btn--round):not(:last-child):not(.btn-role-primary),
+.v-dialog-actions > .v-btn:not(.v-btn--icon):not(:last-child):not(.btn-role-primary),
+.v-alert > .v-btn:not(:last-child):not(.btn-role-primary),
+.form-actions > .v-btn:not(:last-child):not(.btn-role-primary),
+.action-cluster > .v-btn:not(.v-btn--icon):not(:last-child):not(.btn-role-primary),
+.action-cluster > .btn:not(:last-child):not(.btn-role-primary),
+.action-cluster > button:not(:last-child):not(.btn-role-primary) {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 1px solid currentColor !important;
+  font-weight: 600 !important;
+  opacity: 1 !important;
+}
+
+.v-btn-toggle > .v-btn {
+  background: inherit;
+  border: inherit;
+  box-shadow: inherit;
+}
+
+.btn-role-secondary,
+.v-btn.btn-role-secondary {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 1px solid currentColor !important;
+}
+
+.btn-role-ghost,
+.v-btn.btn-role-ghost {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+
+/* ---------- 4. States ---------- */
+.v-btn:hover:not(.v-btn--disabled):not(.v-btn--loading):not(:disabled),
+.base-button:hover:not(:disabled),
+.btn:hover:not(:disabled),
+a.btn:hover,
+.chat-send:hover:not(:disabled) {
+  filter: brightness(0.95);
+}
+
+.v-btn:active:not(.v-btn--disabled):not(.v-btn--loading):not(:disabled),
+.base-button:active:not(:disabled),
+.btn:active:not(:disabled),
+a.btn:active,
+.chat-send:active:not(:disabled) {
+  transform: scale(0.98);
+  filter: brightness(0.9);
+}
+
+.v-btn.v-btn--loading,
+.base-button--loading,
+.btn-loading {
+  pointer-events: none;
+  cursor: wait;
+  opacity: 0.78;
+}
+
+.v-btn.v-btn--disabled,
+.v-btn:disabled,
+.base-button:disabled,
+.btn:disabled,
+.chat-send:disabled,
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-btn,
+  .base-button,
+  .btn,
+  a.btn,
+  .chat-send {
+    transition: none;
+  }
+
+  .v-btn:active,
+  .base-button:active,
+  .btn:active,
+  a.btn:active {
+    transform: none;
+  }
+}

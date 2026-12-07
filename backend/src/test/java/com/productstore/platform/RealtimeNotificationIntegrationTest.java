@@ -142,7 +142,8 @@ class RealtimeNotificationIntegrationTest {
     BlockingQueue<Map<String, Object>> adminInbox = subscribe(tokenFor(admin, Role.PLATFORM_ADMIN));
 
     // Merchant opens a ticket: platform staff are told (platform inbox: no tenant).
-    Map<String, Object> ticket = tickets.createForMerchant(tenant.id, owner, "Help", "Please help");
+    Map<String, Object> ticket =
+        tickets.createForMerchant(tenant.id, owner, "Help", "Please help", "General", "MEDIUM", null, null, null);
     Map<String, Object> staffMsg = awaitType(adminInbox, "SUPPORT_TICKET");
     assertThat(staffMsg.get("tenantId")).isNull();
     assertThat(staffMsg.get("tenantSlug")).isNull();

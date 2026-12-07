@@ -58,7 +58,10 @@ export default {
       tickets: [],
       headers: [
         { text: 'Merchant', value: 'tenantName' },
-        { text: 'Subject', value: 'subject' },
+        { text: 'Title', value: 'subject' },
+        { text: 'Topic', value: 'category' },
+        { text: 'Priority', value: 'priority' },
+        { text: 'Phone', value: 'contactPhone' },
         { text: 'Status', value: 'status' },
         { text: 'Created', value: 'createdAt' },
         { text: '', value: 'actions', sortable: false, align: 'end' }

@@ -40,6 +40,21 @@ public class SupportTicketEntity {
   @Column(nullable = false, length = 4000)
   public String body;
 
+  @Column(length = 64)
+  public String category = "General";
+
+  @Column(length = 16)
+  public String priority = "MEDIUM";
+
+  @Column(name = "contact_name", length = 120)
+  public String contactName;
+
+  @Column(name = "contact_email", length = 200)
+  public String contactEmail;
+
+  @Column(name = "contact_phone", length = 32)
+  public String contactPhone;
+
   @Enumerated(EnumType.STRING)
   @Column(nullable = false, length = 16)
   public Status status = Status.OPEN;

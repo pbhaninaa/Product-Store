@@ -13,23 +13,44 @@
         </v-card>
       </v-col>
       <v-col cols="12" md="7">
-        <v-card class="admin-card pa-4" elevation="3" rounded="xl">
+        <v-card v-if="supportTicketsEnabled" class="admin-card pa-4" elevation="3" rounded="xl">
           <div class="card-label mb-3">Open a ticket</div>
           <v-form ref="ticketForm" @submit.prevent>
             <v-text-field
               v-model="subject"
               outlined
               dense
-              label="Subject *"
+              label="Title *"
               counter="200"
               :rules="ticketRules.subject"
               class="mb-3"
             />
+            <v-select
+              v-model="category"
+              :items="categories"
+              outlined
+              dense
+              label="Topic"
+              class="mb-3"
+            />
+            <v-select
+              v-model="priority"
+              :items="priorities"
+              item-text="text"
+              item-value="value"
+              outlined
+              dense
+              label="Priority"
+              class="mb-3"
+            />
+            <v-text-field v-model="contactName" outlined dense label="Your name" class="mb-3" />
+            <v-text-field v-model="contactEmail" outlined dense label="Email" type="email" class="mb-3" />
+            <v-text-field v-model="contactPhone" outlined dense label="Phone" type="tel" class="mb-3" />
             <v-textarea
               v-model="body"
               outlined
               dense
-              label="Message *"
+              label="Description *"
               rows="4"
               counter="4000"
               :rules="ticketRules.body"
@@ -40,12 +61,15 @@
             Send ticket
           </v-btn>
         </v-card>
-        <v-card class="admin-card pa-4 mt-4" elevation="3" rounded="xl">
+        <v-card v-if="supportTicketsEnabled" class="admin-card pa-4 mt-4" elevation="3" rounded="xl">
           <div class="card-label mb-3">Your tickets</div>
           <v-simple-table dense>
             <thead>
               <tr>
-                <th>Subject</th>
+                <th>Title</th>
+                <th>Topic</th>
+                <th>Priority</th>
+                <th>Phone</th>
                 <th>Status</th>
                 <th>Created</th>
               </tr>
@@ -53,11 +77,14 @@
             <tbody>
               <tr v-for="t in tickets" :key="t.id">
                 <td>{{ t.subject }}</td>
+                <td>{{ t.category || 'General' }}</td>
+                <td>{{ t.priority || 'MEDIUM' }}</td>
+                <td>{{ t.contactPhone || '—' }}</td>
                 <td>{{ ticketStatusLabel(t.status) }}</td>
                 <td>{{ formatDateTime(t.createdAt) }}</td>
               </tr>
               <tr v-if="!tickets.length">
-                <td colspan="3" class="text--secondary">No tickets yet.</td>
+                <td colspan="6" class="text--secondary">No tickets yet.</td>
               </tr>
             </tbody>
           </v-simple-table>
@@ -79,9 +106,22 @@ export default {
     return {
       error: '',
       contact: {},
+      supportTicketsEnabled: true,
       tickets: [],
       subject: '',
       body: '',
+      category: 'General',
+      priority: 'MEDIUM',
+      contactName: '',
+      contactEmail: '',
+      contactPhone: '',
+      categories: ['General', 'Account', 'Billing', 'Orders', 'Bookings', 'Technical issue', 'Other'],
+      priorities: [
+        { text: 'Low', value: 'LOW' },
+        { text: 'Medium', value: 'MEDIUM' },
+        { text: 'High', value: 'HIGH' },
+        { text: 'Urgent', value: 'URGENT' }
+      ],
       sending: false,
       ticketRules: {
         subject: [rules.required('Subject'), rules.maxLength(LIMITS.TITLE_MAX, 'Subject')],
@@ -107,6 +147,7 @@ export default {
           apiFetch(`${this.base()}/tickets`, { auth: true })
         ])
         this.contact = c || {}
+        this.supportTicketsEnabled = c == null || c.supportTicketsEnabled !== false
         this.tickets = (t && t.tickets) || []
       } catch (e) {
         this.error = (e && e.message) || 'Failed to load help'
@@ -120,10 +161,21 @@ export default {
         await apiFetch(`${this.base()}/tickets`, {
           method: 'POST',
           auth: true,
-          json: { subject: this.subject, body: this.body }
+          json: {
+            subject: this.subject,
+            body: this.body,
+            category: this.category,
+            priority: this.priority,
+            contactName: this.contactName,
+            contactEmail: this.contactEmail,
+            contactPhone: this.contactPhone
+          }
         })
         this.subject = ''
         this.body = ''
+        this.category = 'General'
+        this.priority = 'MEDIUM'
+        this.contactPhone = ''
         if (this.$refs.ticketForm) this.$refs.ticketForm.resetValidation()
         await this.load()
       } catch (e) {

@@ -39,7 +39,16 @@ public class SupportTicketService {
   }
 
   @Transactional
-  public Map<String, Object> createForMerchant(UUID tenantId, UUID userId, String subject, String body) {
+  public Map<String, Object> createForMerchant(
+      UUID tenantId,
+      UUID userId,
+      String subject,
+      String body,
+      String category,
+      String priority,
+      String contactName,
+      String contactEmail,
+      String contactPhone) {
     if (tenantId == null) throw new IllegalArgumentException("tenant_required");
     tenants.findById(tenantId).orElseThrow(() -> new IllegalArgumentException("tenant_not_found"));
     String subj = subject == null ? "" : subject.trim();
@@ -52,6 +61,11 @@ public class SupportTicketService {
     t.createdByUserId = userId;
     t.subject = subj.length() > 200 ? subj.substring(0, 200) : subj;
     t.body = b.length() > 4000 ? b.substring(0, 4000) : b;
+    t.category = clip(category, 64, "General");
+    t.priority = clip(priority, 16, "MEDIUM").toUpperCase();
+    t.contactName = clip(contactName, 120, null);
+    t.contactEmail = clip(contactEmail, 200, null);
+    t.contactPhone = clip(contactPhone, 32, null);
     t.status = SupportTicketEntity.Status.OPEN;
     tickets.save(t);
 
@@ -114,6 +128,12 @@ public class SupportTicketService {
     return tickets.countByStatus(SupportTicketEntity.Status.OPEN);
   }
 
+  private static String clip(String raw, int max, String fallback) {
+    String s = raw == null ? "" : raw.trim();
+    if (s.isEmpty()) return fallback;
+    return s.length() > max ? s.substring(0, max) : s;
+  }
+
   private Map<String, Object> toMap(SupportTicketEntity t) {
     Map<String, Object> m = new LinkedHashMap<>();
     m.put("id", t.id.toString());
@@ -130,7 +150,14 @@ public class SupportTicketService {
       users.findById(t.createdByUserId).ifPresent(u -> m.put("createdByEmail", u.email));
     }
     m.put("subject", t.subject);
+    m.put("title", t.subject);
     m.put("body", t.body);
+    m.put("description", t.body);
+    m.put("category", t.category);
+    m.put("priority", t.priority);
+    m.put("contactName", t.contactName);
+    m.put("contactEmail", t.contactEmail);
+    m.put("contactPhone", t.contactPhone);
     m.put("status", t.status.name());
     m.put("resolvedAt", t.resolvedAt != null ? t.resolvedAt.toString() : null);
     m.put("resolutionNote", t.resolutionNote);

@@ -44,6 +44,7 @@ public class MerchantNotificationService {
   private final ShopSettingsRepository shopSettings;
   private final InAppNotificationService inAppNotifications;
   private final MerchantSubscriptionService subscriptions;
+  private final PlatformFeatureService platformFeatures;
   private final EmailFromAddressResolver fromAddressResolver;
   private final String sendgridApiKey;
   private final String sendgridApiUrl;
@@ -51,6 +52,8 @@ public class MerchantNotificationService {
   private final String twilioAccountSid;
   private final String twilioAuthToken;
   private final String twilioWhatsappFrom;
+  private final String twilioFromNumber;
+  private final String twilioMessagingServiceSid;
   private final HttpClient httpClient =
       HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8)).build();
 
@@ -65,7 +68,10 @@ public class MerchantNotificationService {
       @Value("${app.whatsapp.enabled:false}") String whatsappEnabled,
       @Value("${app.twilio.whatsapp.account-sid:}") String twilioAccountSid,
       @Value("${app.twilio.whatsapp.auth-token:}") String twilioAuthToken,
-      @Value("${app.twilio.whatsapp.from:}") String twilioWhatsappFrom) {
+      @Value("${app.twilio.whatsapp.from:}") String twilioWhatsappFrom,
+      @Value("${app.twilio.sms.from:}") String twilioFromNumber,
+      @Value("${app.twilio.sms.messaging-service-sid:}") String twilioMessagingServiceSid,
+      PlatformFeatureService platformFeatures) {
     this.tenants = tenants;
     this.shopSettings = shopSettings;
     this.inAppNotifications = inAppNotifications;
@@ -77,6 +83,9 @@ public class MerchantNotificationService {
     this.twilioAccountSid = twilioAccountSid == null ? "" : twilioAccountSid.trim();
     this.twilioAuthToken = twilioAuthToken == null ? "" : twilioAuthToken.trim();
     this.twilioWhatsappFrom = twilioWhatsappFrom == null ? "" : twilioWhatsappFrom.trim();
+    this.twilioFromNumber = twilioFromNumber == null ? "" : twilioFromNumber.trim();
+    this.twilioMessagingServiceSid = twilioMessagingServiceSid == null ? "" : twilioMessagingServiceSid.trim();
+    this.platformFeatures = platformFeatures;
   }
 
   public void notifyOrderPlaced(UUID tenantId, OrderEntity order) {
@@ -303,6 +312,8 @@ public class MerchantNotificationService {
     }
     if (isWhatsappAllowed(tenant)) {
       sendWhatsapp(toPhone, message);
+    } else {
+      sendSms(toPhone, message);
     }
   }
 
@@ -337,6 +348,20 @@ public class MerchantNotificationService {
     }
   }
 
+  private void sendSms(String rawPhone, String message) {
+    String to = normalizePhone(rawPhone);
+    if (to.isBlank() || twilioAccountSid.isBlank() || twilioAuthToken.isBlank()) return;
+    if (!platformOn(PlatformFeatureService.SMS_ALERTS)) return;
+    if (twilioFromNumber.isBlank() && twilioMessagingServiceSid.isBlank()) return;
+    String formBody = "To=" + url(to) + "&Body=" + url(message);
+    if (!twilioMessagingServiceSid.isBlank()) {
+      formBody += "&MessagingServiceSid=" + url(twilioMessagingServiceSid);
+    } else {
+      formBody += "&From=" + url(twilioFromNumber);
+    }
+    postTwilioMessage(formBody, to, "sms");
+  }
+
   private void sendWhatsapp(String rawPhone, String message) {
     String to = normalizePhone(rawPhone);
     if (to.isBlank() || !whatsappEnabled || twilioAccountSid.isBlank() || twilioAuthToken.isBlank()) return;
@@ -350,6 +375,10 @@ public class MerchantNotificationService {
             + url(twilioFrom)
             + "&Body="
             + url(message);
+    postTwilioMessage(formBody, to, "whatsapp");
+  }
+
+  private void postTwilioMessage(String formBody, String to, String channel) {
     try {
       String url = "https://api.twilio.com/2010-04-01/Accounts/" + twilioAccountSid + "/Messages.json";
       String basic =
@@ -365,15 +394,20 @@ public class MerchantNotificationService {
               .build();
       HttpResponse<String> res = httpClient.send(req, HttpResponse.BodyHandlers.ofString());
       if (res.statusCode() < 200 || res.statusCode() >= 300) {
-        log.warn("whatsapp notification failed for {} status={}", to, res.statusCode());
+        log.warn("{} notification failed for {} status={}", channel, to, res.statusCode());
       }
     } catch (Exception e) {
-      log.warn("whatsapp notification failed for {}: {}", to, e.getMessage());
+      log.warn("{} notification failed for {}: {}", channel, to, e.getMessage());
     }
+  }
+
+  private boolean platformOn(String key) {
+    return platformFeatures == null || platformFeatures.isEnabled(key);
   }
 
   private boolean isEmailAlertsAllowed(TenantEntity tenant) {
     if (tenant == null || tenant.id == null) return false;
+    if (!platformOn(PlatformFeatureService.EMAIL_ALERTS)) return false;
     try {
       return subscriptions.grantsFeature(tenant.id, "emailAlerts");
     } catch (Exception e) {
@@ -383,6 +417,7 @@ public class MerchantNotificationService {
 
   private boolean isWhatsappAllowed(TenantEntity tenant) {
     if (tenant == null || tenant.id == null) return false;
+    if (!platformOn(PlatformFeatureService.WHATSAPP_ALERTS)) return false;
     try {
       return subscriptions.grantsFeature(tenant.id, "whatsapp");
     } catch (Exception e) {

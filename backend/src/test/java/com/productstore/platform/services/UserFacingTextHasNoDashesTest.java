@@ -105,7 +105,10 @@ class UserFacingTextHasNoDashesTest {
         "false",
         "",
         "",
-        "");
+        "",
+        "",
+        "",
+        null);
   }
 
   @Test

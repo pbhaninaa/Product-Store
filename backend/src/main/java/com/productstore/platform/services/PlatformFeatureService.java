@@ -20,6 +20,9 @@ public class PlatformFeatureService {
   public static final String WHATSAPP_ALERTS = "WHATSAPP_ALERTS";
   public static final String PAYMENTS = "PAYMENTS";
   public static final String PAYSTACK = "PAYSTACK";
+  public static final String EMAIL_ALERTS = "EMAIL_ALERTS";
+  public static final String SMS_ALERTS = "SMS_ALERTS";
+  public static final String SUPPORT_TICKETS = "SUPPORT_TICKETS";
 
   private static final List<String[]> CATALOG =
       List.of(
@@ -27,6 +30,9 @@ public class PlatformFeatureService {
           new String[] {MERCHANT_SIGNUP, "Public merchant self signup at /signup"},
           new String[] {PUBLIC_CATALOG, "Public storefront catalog"},
           new String[] {WHATSAPP_ALERTS, "WhatsApp alert channel (plan feature still applies)"},
+          new String[] {EMAIL_ALERTS, "Email alerts (SendGrid)"},
+          new String[] {SMS_ALERTS, "SMS alerts (Twilio)"},
+          new String[] {SUPPORT_TICKETS, "In-app support tickets"},
           new String[] {PAYMENTS, "In app customer and subscription payments"},
           new String[] {PAYSTACK, "Paystack online payments (card and Instant EFT)"});
 
